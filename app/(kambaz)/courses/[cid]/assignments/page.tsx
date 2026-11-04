@@ -1,17 +1,24 @@
+"use client";
+
+import { useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import "@/app/labs/lab2/tailwind/utilities.css";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
-import * as db from "../../../database";
+import DeleteAssignmentDialog from "./DeleteAssignmentDialog";
+import {
+  useAssignmentsStore,
+  type Assignment,
+} from "../../../store/assignmentsStore";
 
-export default async function Assignments({
-  params,
-}: {
-  params: Promise<{ cid: string }>;
-}) {
-  const { cid } = await params;
-  const assignments = db.assignments.filter(
+export default function Assignments() {
+  const { cid } = useParams<{ cid: string }>();
+  const router = useRouter();
+  const assignments = useAssignmentsStore((state) => state.assignments).filter(
     (assignment) => assignment.course === cid,
   );
+  const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const [toDelete, setToDelete] = useState<Assignment | null>(null);
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -34,6 +41,7 @@ export default async function Assignments({
           <button
             id="wd-add-assignment"
             type="button"
+            onClick={() => router.push(`/courses/${cid}/assignments/new`)}
             className="inline-flex items-center gap-1 rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
           >
             <FaPlus /> Assignment
@@ -65,9 +73,20 @@ export default async function Assignments({
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
+            onDelete={() => setToDelete(assignment)}
           />
         ))}
       </ul>
+      {toDelete && (
+        <DeleteAssignmentDialog
+          title={toDelete.title}
+          onCancel={() => setToDelete(null)}
+          onConfirm={() => {
+            deleteAssignment(toDelete._id);
+            setToDelete(null);
+          }}
+        />
+      )}
     </div>
   );
 }

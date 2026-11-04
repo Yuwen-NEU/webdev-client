@@ -1,43 +1,87 @@
 import Link from "next/link";
 import Image from "next/image";
+import { useCoursesStore, type Course } from "../store/coursesStore";
+import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
+import { useAccountContext } from "../account/AccountContext";
+
+const BTN =
+  "inline-flex items-center justify-center rounded px-3 py-1.5 text-sm font-medium";
 
 export default function CourseCard({
-  _id,
-  name,
-  description,
-  image,
+  course,
+  onEdit,
 }: {
-  _id: string;
-  name: string;
-  description: string;
-  image: string;
+  course: Course;
+  onEdit: () => void;
 }) {
+  const deleteCourse = useCoursesStore((state) => state.deleteCourse);
+  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const { currentUser } = useAccountContext();
+  const enrolled =
+    currentUser !== null && isEnrolled(enrollments, currentUser._id, course._id);
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
       <Link
-        href={`/courses/${_id}/home`}
+        href={`/courses/${course._id}/home`}
         className="wd-dashboard-course-link block text-neutral-900 no-underline"
       >
         <Image
-          src={image}
+          src={course.image}
           width={300}
           height={160}
-          alt={name}
+          alt={course.name}
           className="h-40 w-full object-cover"
         />
         <div className="p-4">
           <h5 className="wd-dashboard-course-title m-0 mb-2 truncate text-lg font-semibold whitespace-nowrap">
-            {name}
+            {course.name}
           </h5>
           <p className="wd-dashboard-course-description m-0 mb-3 h-[100px] overflow-hidden text-sm text-neutral-600">
-            {description}
+            {course.description}
           </p>
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-          >
-            Go
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={`${BTN} bg-blue-600 text-white`}>
+              Go
+            </button>
+            <button
+              type="button"
+              id="wd-edit-course-click"
+              className={`${BTN} bg-yellow-400`}
+              onClick={(event) => {
+                event.preventDefault();
+                onEdit();
+              }}
+            >
+              Edit
+            </button>
+            <button
+              type="button"
+              id="wd-delete-course-click"
+              className={`${BTN} bg-red-600 text-white`}
+              onClick={(event) => {
+                event.preventDefault();
+                deleteCourse(course._id);
+              }}
+            >
+              Delete
+            </button>
+            {currentUser && (
+              <button
+                type="button"
+                id={enrolled ? "wd-unenroll-course-click" : "wd-enroll-course-click"}
+                className={`${BTN} text-white ${enrolled ? "bg-red-600" : "bg-green-600"}`}
+                onClick={(event) => {
+                  event.preventDefault();
+                  if (enrolled) unenroll(currentUser._id, course._id);
+                  else enroll(currentUser._id, course._id);
+                }}
+              >
+                {enrolled ? "Unenroll" : "Enroll"}
+              </button>
+            )}
+          </div>
         </div>
       </Link>
     </div>

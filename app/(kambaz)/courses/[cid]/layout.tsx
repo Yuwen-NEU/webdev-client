@@ -1,22 +1,45 @@
-import { ReactNode } from "react";
+"use client";
+
+import { ReactNode, useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { courses } from "../../database";
+import { useCoursesStore } from "../../store/coursesStore";
+import { isEnrolled, useEnrollmentsStore } from "../../store/enrollmentsStore";
+import { useAccountContext } from "../../account/AccountContext";
 
-export default async function CoursesLayout({
+export default function CoursesLayout({
   children,
-  params,
 }: Readonly<{
   children: ReactNode;
-  params: Promise<{ cid: string }>;
 }>) {
-  const { cid } = await params;
-  const course = courses.find((c) => c._id === cid);
+  const { cid } = useParams();
+  const courseId = typeof cid === "string" ? cid : "";
+  const courses = useCoursesStore((state) => state.courses);
+  const course = courses.find((c) => c._id === courseId);
+  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const { currentUser } = useAccountContext();
+  const router = useRouter();
+  const [showCourseNav, setShowCourseNav] = useState(true);
+
+  // Signed-in users may only open courses they are enrolled in.
+  const blocked =
+    currentUser !== null && !isEnrolled(enrollments, currentUser._id, courseId);
+  useEffect(() => {
+    if (blocked) router.replace("/dashboard");
+  }, [blocked, router]);
+  if (blocked) return null;
+
   return (
     <div id="wd-courses">
       <h2 className="flex items-center text-2xl text-red-600">
-        <FaAlignJustify className="me-4 mb-1 text-xl" />
+        <FaAlignJustify
+          className="me-4 mb-1 cursor-pointer text-xl"
+          onClick={() => setShowCourseNav(!showCourseNav)}
+          title="Toggle course navigation"
+          id="wd-course-nav-toggle"
+        />
         <Breadcrumb course={course} />
         <span id="wd-course-id" className="ms-2 text-base text-neutral-500">
           ({course?._id})
@@ -24,9 +47,11 @@ export default async function CoursesLayout({
       </h2>
       <hr className="my-3 border-neutral-300" />
       <div className="flex gap-4">
-        <div className="hidden w-[140px] shrink-0 md:block">
-          <CourseNavigation cid={cid} />
-        </div>
+        {showCourseNav && (
+          <div className="hidden w-[140px] shrink-0 md:block">
+            <CourseNavigation cid={courseId} />
+          </div>
+        )}
         <div className="min-w-0 flex-1">{children}</div>
       </div>
     </div>
