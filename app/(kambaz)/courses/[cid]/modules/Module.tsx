@@ -1,9 +1,17 @@
 import Lesson from "./Lesson";
 import ModuleControlButtons from "./ModuleControlButtons";
 import { useModulesStore, type CourseModule } from "../../../store/modulesStore";
+import * as client from "../../client";
 
 export default function Module({ module }: { module: CourseModule }) {
   const updateModule = useModulesStore((state) => state.updateModule);
+  // Typing only updates the cache; Enter saves the new name on Express.
+  const onUpdateModule = async () => {
+    const { editing, ...rest } = module;
+    void editing;
+    const saved = await client.updateModule(rest);
+    updateModule({ ...saved, editing: false });
+  };
   return (
     <li className="wd-module mb-5 overflow-hidden border border-neutral-400 p-0 text-xl">
       <div className="wd-title flex items-center justify-between gap-2 bg-neutral-200 p-3 ps-2">
@@ -14,9 +22,7 @@ export default function Module({ module }: { module: CourseModule }) {
             autoFocus
             onChange={(e) => updateModule({ ...module, name: e.target.value })}
             onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                updateModule({ ...module, editing: false });
-              }
+              if (e.key === "Enter") onUpdateModule();
             }}
           />
         ) : (

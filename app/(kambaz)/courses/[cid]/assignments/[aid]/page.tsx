@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -8,6 +8,7 @@ import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../../store/assignmentsStore";
+import * as client from "../../../client";
 
 const INPUT =
   "w-full rounded border border-neutral-300 bg-white px-3 py-2 font-sans text-sm";
@@ -21,21 +22,57 @@ const ENTRY_OPTIONS = [
 ];
 const ROW = "mb-4 grid grid-cols-1 gap-2 md:grid-cols-[160px_1fr] md:gap-4";
 
+// Loads the course's assignments from Express, then shows the form for one.
 export default function AssignmentEditor() {
   const { cid, aid } = useParams<{ cid: string; aid: string }>();
-  const router = useRouter();
   const assignments = useAssignmentsStore((state) => state.assignments);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setAssignments(await client.findAssignmentsForCourse(cid));
+      } finally {
+        setLoaded(true);
+      }
+    };
+    load();
+  }, [cid, setAssignments]);
+  if (!loaded) return null;
+  const existing = assignments.find((a) => a._id === aid && a.course === cid);
+  return (
+    <AssignmentForm
+      key={existing?._id ?? "new"}
+      cid={cid}
+      aid={aid}
+      initial={existing ?? emptyAssignment(cid)}
+    />
+  );
+}
+
+function AssignmentForm({
+  cid,
+  aid,
+  initial,
+}: {
+  cid: string;
+  aid: string;
+  initial: Assignment;
+}) {
+  const router = useRouter();
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
   const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
   const isNew = aid === "new";
-  const existing = assignments.find((a) => a._id === aid && a.course === cid);
-  // Local draft: edits only reach the store when Save is clicked.
-  const [assignment, setAssignment] = useState<Assignment>(
-    existing ?? emptyAssignment(cid),
-  );
-  const save = () => {
-    if (isNew) addAssignment({ ...assignment, course: cid });
-    else updateAssignment(assignment);
+  // Local draft: edits only reach the server when Save is clicked.
+  const [assignment, setAssignment] = useState<Assignment>(initial);
+  const save = async () => {
+    if (isNew) {
+      const { _id, ...draft } = assignment;
+      void _id; // the server assigns the id
+      addAssignment(await client.createAssignmentForCourse(cid, draft));
+    } else {
+      updateAssignment(await client.updateAssignment(assignment));
+    }
     router.push(`/courses/${cid}/assignments`);
   };
   return (

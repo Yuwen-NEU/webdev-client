@@ -1,33 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { FaTrash, FaUserCircle } from "react-icons/fa";
 import { emptyUser, type User } from "../../../../account/AccountContext";
-import { useUsersStore } from "../../../../store/usersStore";
-import {
-  isEnrolled,
-  useEnrollmentsStore,
-} from "../../../../store/enrollmentsStore";
+import * as client from "../../../client";
 
 const INPUT = "rounded border border-neutral-300 px-2 py-1 text-sm";
 
 export default function PeopleTable() {
   const { cid } = useParams<{ cid: string }>();
-  const users = useUsersStore((state) => state.users);
-  const addUser = useUsersStore((state) => state.addUser);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const [enrolled, setEnrolled] = useState<User[]>([]);
   const [person, setPerson] = useState<User>(emptyUser);
-  const enrolled = users.filter((usr) => isEnrolled(enrollments, usr._id, cid));
 
-  const addPerson = () => {
+  useEffect(() => {
+    client
+      .findUsersForCourse(cid)
+      .then(setEnrolled)
+      .catch(() => setEnrolled([]));
+  }, [cid]);
+
+  const addPerson = async () => {
     if (person.firstName.trim() === "" || person.lastName.trim() === "") return;
-    const user = { ...person, _id: crypto.randomUUID() };
-    addUser(user);
-    enroll(user._id, cid);
+    const { _id, ...draft } = person;
+    void _id; // the server assigns the id
+    const user = await client.createUser(draft);
+    await client.enrollIntoCourse(user._id, cid);
+    setEnrolled([...enrolled, user]);
     setPerson(emptyUser);
+  };
+  const removePerson = async (userId: string) => {
+    await client.unenrollFromCourse(userId, cid);
+    setEnrolled(enrolled.filter((u) => u._id !== userId));
   };
 
   return (
@@ -96,7 +100,7 @@ export default function PeopleTable() {
               <td className="p-2">
                 <FaTrash
                   className="wd-unenroll-person cursor-pointer text-red-600"
-                  onClick={() => unenroll(user._id, cid)}
+                  onClick={() => removePerson(user._id)}
                   title="Remove from course"
                 />
               </td>

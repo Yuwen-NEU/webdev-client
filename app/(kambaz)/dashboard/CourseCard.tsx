@@ -3,6 +3,7 @@ import Image from "next/image";
 import { useCoursesStore, type Course } from "../store/coursesStore";
 import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
 import { useAccountContext } from "../account/AccountContext";
+import * as client from "../courses/client";
 
 const BTN =
   "inline-flex items-center justify-center rounded px-3 py-1.5 text-sm font-medium";
@@ -16,11 +17,21 @@ export default function CourseCard({
 }) {
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
-  const unenroll = useEnrollmentsStore((state) => state.unenroll);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const { currentUser } = useAccountContext();
   const enrolled =
     currentUser !== null && isEnrolled(enrollments, currentUser._id, course._id);
+
+  const onDeleteCourse = async () => {
+    await client.deleteCourse(course._id);
+    deleteCourse(course._id);
+  };
+  const onToggleEnrollment = async () => {
+    if (!currentUser) return;
+    if (enrolled) await client.unenrollFromCourse("current", course._id);
+    else await client.enrollIntoCourse("current", course._id);
+    setEnrollments(await client.findMyEnrollments());
+  };
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
       <Link
@@ -62,7 +73,7 @@ export default function CourseCard({
               className={`${BTN} bg-red-600 text-white`}
               onClick={(event) => {
                 event.preventDefault();
-                deleteCourse(course._id);
+                onDeleteCourse();
               }}
             >
               Delete
@@ -74,8 +85,7 @@ export default function CourseCard({
                 className={`${BTN} text-white ${enrolled ? "bg-red-600" : "bg-green-600"}`}
                 onClick={(event) => {
                   event.preventDefault();
-                  if (enrolled) unenroll(currentUser._id, course._id);
-                  else enroll(currentUser._id, course._id);
+                  onToggleEnrollment();
                 }}
               >
                 {enrolled ? "Unenroll" : "Enroll"}

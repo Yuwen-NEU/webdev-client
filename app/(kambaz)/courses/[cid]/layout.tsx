@@ -5,9 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { FaAlignJustify } from "react-icons/fa";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
-import { useCoursesStore } from "../../store/coursesStore";
-import { isEnrolled, useEnrollmentsStore } from "../../store/enrollmentsStore";
+import { useCoursesStore, type Course } from "../../store/coursesStore";
 import { useAccountContext } from "../../account/AccountContext";
+import * as client from "../client";
 
 export default function CoursesLayout({
   children,
@@ -17,19 +17,32 @@ export default function CoursesLayout({
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const courses = useCoursesStore((state) => state.courses);
-  const course = courses.find((c) => c._id === courseId);
-  const enrollments = useEnrollmentsStore((state) => state.enrollments);
+  const [fetchedCourse, setFetchedCourse] = useState<Course | undefined>();
+  const course = courses.find((c) => c._id === courseId) ?? fetchedCourse;
   const { currentUser } = useAccountContext();
   const router = useRouter();
   const [showCourseNav, setShowCourseNav] = useState(true);
+  const cached = courses.some((c) => c._id === courseId);
+
+  // Opened directly (not from the Dashboard): ask Express for the course name.
+  useEffect(() => {
+    if (cached) return;
+    client
+      .fetchAllCourses()
+      .then((all) => setFetchedCourse(all.find((c) => c._id === courseId)))
+      .catch(() => setFetchedCourse(undefined));
+  }, [cached, courseId]);
 
   // Signed-in users may only open courses they are enrolled in.
-  const blocked =
-    currentUser !== null && !isEnrolled(enrollments, currentUser._id, courseId);
   useEffect(() => {
-    if (blocked) router.replace("/dashboard");
-  }, [blocked, router]);
-  if (blocked) return null;
+    if (!currentUser) return;
+    client
+      .findMyEnrollments()
+      .then((mine) => {
+        if (!mine.some((e) => e.course === courseId)) router.replace("/dashboard");
+      })
+      .catch(() => {});
+  }, [currentUser, courseId, router]);
 
   return (
     <div id="wd-courses">

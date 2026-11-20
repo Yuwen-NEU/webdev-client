@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import "@/app/labs/lab2/tailwind/utilities.css";
 import { FaPlus, FaSearch } from "react-icons/fa";
@@ -10,6 +10,7 @@ import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
@@ -17,8 +18,25 @@ export default function Assignments() {
   const assignments = useAssignmentsStore((state) => state.assignments).filter(
     (assignment) => assignment.course === cid,
   );
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
   const [toDelete, setToDelete] = useState<Assignment | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        setAssignments(await client.findAssignmentsForCourse(cid));
+      } catch {
+        setAssignments([]);
+      }
+    };
+    load();
+  }, [cid, setAssignments]);
+
+  const onDeleteAssignment = async (assignmentId: string) => {
+    await client.deleteAssignment(assignmentId);
+    deleteAssignment(assignmentId);
+  };
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -81,8 +99,8 @@ export default function Assignments() {
         <DeleteAssignmentDialog
           title={toDelete.title}
           onCancel={() => setToDelete(null)}
-          onConfirm={() => {
-            deleteAssignment(toDelete._id);
+          onConfirm={async () => {
+            await onDeleteAssignment(toDelete._id);
             setToDelete(null);
           }}
         />

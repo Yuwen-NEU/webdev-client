@@ -13,6 +13,9 @@ const LINKS = [
   { href: "/", id: "wd-kambaz-link", label: "Kambaz", match: () => false },
   { href: "/book/ch1", id: "wd-toc-book-link", label: "Chapter 1", match: () => false },
   { href: "https://kambaz.dev/book/ch3", id: "wd-book-ch3-link", label: "Book Ch3", match: () => false },
+  { href: "https://github.com/Yuwen-NEU/webdev-server", id: "wd-github-server", label: "Server GitHub", match: () => false },
+  // Root of the Express server this deployment talks to (Render in production).
+  { href: process.env.NEXT_PUBLIC_HTTP_SERVER ?? "", id: "wd-server-root-link", label: "Server (Render)", match: () => false },
 ] as const;
 
 const activeStyle = {

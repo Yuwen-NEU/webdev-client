@@ -1,9 +1,15 @@
 "use client";
 
 import { create } from "zustand";
-import assignmentsJson from "../database/assignments.json";
 
-export type Assignment = (typeof assignmentsJson)[number] & {
+export type Assignment = {
+  _id: string;
+  title: string;
+  course: string;
+  description: string;
+  points: number;
+  due: string;
+  available: string;
   until?: string;
 };
 
@@ -18,22 +24,20 @@ export const emptyAssignment = (course: string): Assignment => ({
   until: "2024-05-20",
 });
 
+// Client cache of the assignments Express returned for the open course.
 type AssignmentsStore = {
   assignments: Assignment[];
+  setAssignments: (assignments: Assignment[]) => void;
   addAssignment: (assignment: Assignment) => void;
   updateAssignment: (assignment: Assignment) => void;
   deleteAssignment: (assignmentId: string) => void;
 };
 
 export const useAssignmentsStore = create<AssignmentsStore>((set) => ({
-  assignments: assignmentsJson,
+  assignments: [],
+  setAssignments: (assignments) => set({ assignments }),
   addAssignment: (assignment) =>
-    set((state) => ({
-      assignments: [
-        ...state.assignments,
-        { ...assignment, _id: crypto.randomUUID() },
-      ],
-    })),
+    set((state) => ({ assignments: [...state.assignments, assignment] })),
   updateAssignment: (assignment) =>
     set((state) => ({
       assignments: state.assignments.map((a) =>

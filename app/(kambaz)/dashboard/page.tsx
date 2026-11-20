@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "@/app/labs/lab2/tailwind/utilities.css";
 import CourseCard from "./CourseCard";
 import {
@@ -9,6 +9,7 @@ import {
   type Course,
 } from "../store/coursesStore";
 import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
+import * as client from "../courses/client";
 import { useAccountContext } from "../account/AccountContext";
 
 const FIELD =
@@ -16,23 +17,55 @@ const FIELD =
 
 export default function Dashboard() {
   const courses = useCoursesStore((state) => state.courses);
+  const setCourses = useCoursesStore((state) => state.setCourses);
   const addCourse = useCoursesStore((state) => state.addCourse);
   const updateCourse = useCoursesStore((state) => state.updateCourse);
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const { currentUser } = useAccountContext();
   const [course, setCourse] = useState<Course>(emptyCourse);
   const [showAllCourses, setShowAllCourses] = useState(false);
 
-  // Signed out: show every course so Add / Edit / Delete have something to click.
+  // Express is the source of truth: reload whenever the user or toggle changes.
+  // Signed out shows every course so Add / Edit / Delete have something to click.
+  useEffect(() => {
+    const load = async () => {
+      try {
+        if (currentUser) {
+          setEnrollments(await client.findMyEnrollments());
+          setCourses(
+            showAllCourses
+              ? await client.fetchAllCourses()
+              : await client.findMyCourses(),
+          );
+        } else {
+          setEnrollments([]);
+          setCourses(await client.fetchAllCourses());
+        }
+      } catch {
+        setCourses([]);
+      }
+    };
+    load();
+  }, [currentUser, showAllCourses, setCourses, setEnrollments]);
+
+  // Unenrolling hides a card right away instead of waiting for a reload.
   const visibleCourses =
     currentUser && !showAllCourses
       ? courses.filter((c) => isEnrolled(enrollments, currentUser._id, c._id))
       : courses;
 
-  const add = () => {
-    const newCourse = addCourse(course);
-    if (currentUser) enroll(currentUser._id, newCourse._id);
+  const onAddCourse = async () => {
+    const { _id, ...draft } = course;
+    void _id; // the server assigns the id
+    const newCourse = await client.createCourse(draft);
+    addCourse(newCourse);
+    // The server enrolled the author; refresh the enrollment cache.
+    if (currentUser) setEnrollments(await client.findMyEnrollments());
+  };
+  const onUpdateCourse = async () => {
+    const saved = await client.updateCourse(course);
+    updateCourse(saved);
   };
 
   return (
@@ -60,7 +93,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
           id="wd-add-new-course-click"
-          onClick={add}
+          onClick={onAddCourse}
         >
           Add
         </button>
@@ -68,7 +101,7 @@ export default function Dashboard() {
           type="button"
           className="rounded bg-yellow-400 px-3 py-1.5 text-sm font-medium"
           id="wd-update-course-click"
-          onClick={() => updateCourse(course)}
+          onClick={onUpdateCourse}
         >
           Update
         </button>

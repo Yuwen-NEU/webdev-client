@@ -3,32 +3,36 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAccountContext, type User } from "../AccountContext";
+import * as client from "../client";
 
 const INPUT = "mb-2 w-full rounded border border-neutral-300 px-3 py-2 font-sans";
 
-export default function Profile() {
-  const { currentUser, setCurrentUser } = useAccountContext();
+function ProfileForm({ user }: { user: User }) {
   // Local copy so typing does not write the context until Update.
-  const [profile, setProfile] = useState<User | null>(currentUser);
+  const [profile, setProfile] = useState<User>(user);
+  const [saved, setSaved] = useState(false);
+  const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  useEffect(() => {
-    if (!currentUser) router.push("/account/signin");
-  }, [currentUser, router]);
-
-  const update = () => {
-    if (profile) setCurrentUser(profile);
+  const updateProfile = async () => {
+    const updated = await client.updateUser(profile);
+    setCurrentUser(updated);
+    setSaved(true);
   };
-
-  const signout = () => {
+  const signout = async () => {
+    await client.signout();
     setCurrentUser(null);
     router.push("/account/signin");
   };
 
-  if (!currentUser || !profile) return null;
   return (
     <div id="wd-profile-screen" className="max-w-sm">
       <h1 className="mb-3 text-2xl font-semibold">Profile</h1>
+      {saved && (
+        <p id="wd-profile-saved" className="mb-2 text-sm text-green-700">
+          Profile saved.
+        </p>
+      )}
       <input
         id="wd-username"
         placeholder="username"
@@ -80,7 +84,7 @@ export default function Profile() {
       </select>
       <button
         type="button"
-        onClick={update}
+        onClick={updateProfile}
         id="wd-update-profile-btn"
         className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white"
       >
@@ -96,4 +100,14 @@ export default function Profile() {
       </button>
     </div>
   );
+}
+
+export default function Profile() {
+  const { currentUser, sessionChecked } = useAccountContext();
+  const router = useRouter();
+  useEffect(() => {
+    if (sessionChecked && !currentUser) router.push("/account/signin");
+  }, [sessionChecked, currentUser, router]);
+  if (!currentUser) return null;
+  return <ProfileForm key={currentUser._id} user={currentUser} />;
 }

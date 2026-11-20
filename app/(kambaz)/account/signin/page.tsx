@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAccountContext } from "../AccountContext";
-import { useUsersStore } from "../../store/usersStore";
+import * as client from "../client";
 
 const INPUT = "mb-2 w-full rounded border border-neutral-300 px-3 py-2";
 
@@ -14,22 +14,18 @@ export default function Signin() {
     password: "",
   });
   const [failed, setFailed] = useState(false);
-  const users = useUsersStore((state) => state.users);
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
 
-  const signin = () => {
-    const user = users.find(
-      (u) =>
-        u.username === credentials.username &&
-        u.password === credentials.password,
-    );
-    if (!user) {
+  const signin = async () => {
+    try {
+      const user = await client.signin(credentials);
+      if (!user) return;
+      setCurrentUser(user);
+      router.push("/dashboard");
+    } catch {
       setFailed(true);
-      return;
     }
-    setCurrentUser(user);
-    router.push("/dashboard");
   };
 
   return (

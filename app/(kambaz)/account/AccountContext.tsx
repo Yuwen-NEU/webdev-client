@@ -1,9 +1,20 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import usersJson from "../database/users.json";
 
-export type User = (typeof usersJson)[number];
+export type User = {
+  _id: string;
+  username: string;
+  password: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: string;
+  loginId: string;
+  section: string;
+  lastActivity: string;
+  totalActivity: string;
+};
 
 // Blank user shared by Sign up and the People table's add form.
 export const emptyUser: User = {
@@ -23,14 +34,20 @@ export const emptyUser: User = {
 type AccountContextValue = {
   currentUser: User | null;
   setCurrentUser: (user: User | null) => void;
+  // True once Session has asked the server who is signed in.
+  sessionChecked: boolean;
+  setSessionChecked: (checked: boolean) => void;
 };
 
 const AccountContext = createContext<AccountContextValue | null>(null);
 
 export function AccountProvider({ children }: { children: ReactNode }) {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [sessionChecked, setSessionChecked] = useState(false);
   return (
-    <AccountContext.Provider value={{ currentUser, setCurrentUser }}>
+    <AccountContext.Provider
+      value={{ currentUser, setCurrentUser, sessionChecked, setSessionChecked }}
+    >
       {children}
     </AccountContext.Provider>
   );
