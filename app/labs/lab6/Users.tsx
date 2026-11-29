@@ -10,10 +10,23 @@ export default function Lab6Users() {
   const [selected, setSelected] = useState<client.Lab6User | null>(null);
   const [editing, setEditing] = useState(false);
   const [editName, setEditName] = useState("");
+  const [notice, setNotice] = useState("");
+  // Create / edit / delete need a faculty-side session (see client.ts).
+  const guarded = async (action: () => Promise<void>) => {
+    try {
+      setNotice("");
+      await action();
+    } catch {
+      setNotice("Sign in to Kambaz as faculty or admin to change users.");
+    }
+  };
 
   const fetchUsers = async () => setUsers(await client.findAllUsers());
   useEffect(() => {
-    client.findAllUsers().then(setUsers).catch(() => setUsers([]));
+    client
+      .findAllUsers()
+      .then(setUsers)
+      .catch(() => setUsers([]));
   }, []);
 
   const filterUsersByRole = async (role: string) => {
@@ -26,32 +39,39 @@ export default function Lab6Users() {
     if (name) setUsers(await client.findUsersByPartialName(name));
     else await fetchUsers();
   };
-  const createUser = async () => {
-    const user = await client.createUser({
-      firstName: "New",
-      lastName: `User ${users.length + 1}`,
-      username: `newuser${Date.now()}`,
-      password: "password123",
-      email: `email${users.length + 1}@neu.edu`,
-      section: "S101",
-      role: "STUDENT",
+  const createUser = () =>
+    guarded(async () => {
+      const user = await client.createUser({
+        firstName: "New",
+        lastName: `User ${users.length + 1}`,
+        username: `newuser${Date.now()}`,
+        password: "password123",
+        email: `email${users.length + 1}@neu.edu`,
+        section: "S101",
+        role: "STUDENT",
+      });
+      setUsers([...users, user]);
     });
-    setUsers([...users, user]);
-  };
-  const saveUser = async () => {
-    if (!selected) return;
-    const [firstName, ...rest] = editName.split(" ");
-    const lastName = rest.join(" ") || selected.lastName;
-    const updated = { ...selected, firstName, lastName };
-    await client.updateUser(updated);
-    setSelected(updated);
-    setEditing(false);
-    await fetchUsers();
-  };
+  const saveUser = () =>
+    guarded(async () => {
+      if (!selected) return;
+      const [firstName, ...rest] = editName.split(" ");
+      const lastName = rest.join(" ") || selected.lastName;
+      const updated = { ...selected, firstName, lastName };
+      await client.updateUser(updated);
+      setSelected(updated);
+      setEditing(false);
+      await fetchUsers();
+    });
 
   return (
     <div id="wd-lab6-users">
       <h3>Users</h3>
+      {notice && (
+        <p id="wd-lab6-users-notice" className="mb-2 text-sm text-red-600">
+          {notice}
+        </p>
+      )}
       <div className="mb-2 flex flex-wrap gap-2">
         <button
           type="button"
@@ -135,7 +155,8 @@ export default function Lab6Users() {
             <b>Roles:</b> <span className="wd-roles">{selected.role}</span>
           </p>
           <p>
-            <b>Login ID:</b> <span className="wd-login-id">{selected.loginId}</span>
+            <b>Login ID:</b>{" "}
+            <span className="wd-login-id">{selected.loginId}</span>
           </p>
           <div className="mt-2 flex gap-2">
             {editing ? (
@@ -158,11 +179,13 @@ export default function Lab6Users() {
             <button
               type="button"
               className="wd-delete rounded bg-red-600 px-3 py-1 text-sm text-white"
-              onClick={async () => {
-                await client.deleteUser(selected._id);
-                setSelected(null);
-                await fetchUsers();
-              }}
+              onClick={() =>
+                guarded(async () => {
+                  await client.deleteUser(selected._id);
+                  setSelected(null);
+                  await fetchUsers();
+                })
+              }
             >
               Delete
             </button>

@@ -4,6 +4,7 @@ import { useCoursesStore, type Course } from "../store/coursesStore";
 import { isEnrolled, useEnrollmentsStore } from "../store/enrollmentsStore";
 import { useAccountContext } from "../account/AccountContext";
 import * as client from "../courses/client";
+import { isEditor } from "../account/roles";
 
 const BTN =
   "inline-flex items-center justify-center rounded px-3 py-1.5 text-sm font-medium";
@@ -20,8 +21,10 @@ export default function CourseCard({
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
   const { currentUser } = useAccountContext();
+  const canEdit = isEditor(currentUser);
   const enrolled =
-    currentUser !== null && isEnrolled(enrollments, currentUser._id, course._id);
+    currentUser !== null &&
+    isEnrolled(enrollments, currentUser._id, course._id);
 
   const onDeleteCourse = async () => {
     await client.deleteCourse(course._id);
@@ -58,32 +61,40 @@ export default function CourseCard({
             <button type="button" className={`${BTN} bg-blue-600 text-white`}>
               Go
             </button>
-            <button
-              type="button"
-              id="wd-edit-course-click"
-              className={`${BTN} bg-yellow-400`}
-              onClick={(event) => {
-                event.preventDefault();
-                onEdit();
-              }}
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              id="wd-delete-course-click"
-              className={`${BTN} bg-red-600 text-white`}
-              onClick={(event) => {
-                event.preventDefault();
-                onDeleteCourse();
-              }}
-            >
-              Delete
-            </button>
+            {canEdit && (
+              <>
+                <button
+                  type="button"
+                  id="wd-edit-course-click"
+                  className={`${BTN} bg-yellow-400`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onEdit();
+                  }}
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  id="wd-delete-course-click"
+                  className={`${BTN} bg-red-600 text-white`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    onDeleteCourse();
+                  }}
+                >
+                  Delete
+                </button>
+              </>
+            )}
             {currentUser && (
               <button
                 type="button"
-                id={enrolled ? "wd-unenroll-course-click" : "wd-enroll-course-click"}
+                id={
+                  enrolled
+                    ? "wd-unenroll-course-click"
+                    : "wd-enroll-course-click"
+                }
                 className={`${BTN} text-white ${enrolled ? "bg-red-600" : "bg-green-600"}`}
                 onClick={(event) => {
                   event.preventDefault();

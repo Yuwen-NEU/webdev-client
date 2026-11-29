@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kambaz Quizzes (client)
 
-## Getting Started
+CS 5610 Web Development, Fall 2026, final project by Yuwen Huang
+(section CS 5610-09).
 
-First, run the development server:
+Kambaz is the course's learning management system. This project adds a
+**Quizzes** section: faculty create, edit, preview, and publish quizzes with
+multiple-choice, true/false, and fill-in-the-blank questions; students take
+them and review their graded attempts. See [DESIGN.md](DESIGN.md) for the
+architecture, design decisions, and a user guide.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Server repository: https://github.com/Yuwen-NEU/webdev-server (branch `project`)
+- Stack: HTML, CSS, Tailwind, Next.js / React, Zustand, Node / Express,
+  MongoDB
+
+## Demo accounts
+
+| Role | Username | Password |
+|---|---|---|
+| Faculty | `bruce_banner` | `banner123` |
+| Student | `iron_man` | `stark123` |
+| Admin | `nick_fury` | `fury123` |
+
+Both demo users are in **Aerodynamics**, which has a sample published quiz.
+You can also sign up as a new Student or Faculty user.
+
+## Run locally
+
+1. Start the server (see its README): it listens on http://localhost:4000.
+2. In this folder:
+
+   ```bash
+   npm install
+   npm run dev
+   ```
+
+3. Open http://localhost:3000.
+
+`.env.development` points the client at the local server:
+
+```
+NEXT_PUBLIC_HTTP_SERVER=http://localhost:4000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+On Vercel, set `NEXT_PUBLIC_HTTP_SERVER` to the deployed server URL. It is
+read at build time, so redeploy after changing it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things are
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Path | What |
+|---|---|
+| `app/page.tsx` | Public landing page (team, section, repositories, demo accounts) |
+| `app/(kambaz)/account/` | Sign in, sign up (Student / Faculty), profile, admin Users screen, `roles.ts` |
+| `app/(kambaz)/dashboard/` | Dashboard: my courses, browse and enroll, faculty course editing |
+| `app/(kambaz)/courses/[cid]/quizzes/` | Quiz list, details, editor (Details and Questions tabs), preview, take, results |
+| `app/(kambaz)/store/` | Zustand stores (courses, modules, assignments, enrollments, quizzes) |
+| `app/(kambaz)/components/` | Rich-text editor (TipTap) and sanitized rich-text display |
+| `app/labs/` | Labs 1–6 from the assignments |

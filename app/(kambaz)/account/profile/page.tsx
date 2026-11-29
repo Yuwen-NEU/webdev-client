@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useAccountContext, type User } from "../AccountContext";
 import * as client from "../client";
 
-const INPUT = "mb-2 w-full rounded border border-neutral-300 px-3 py-2 font-sans";
+const INPUT =
+  "mb-2 w-full rounded border border-neutral-300 px-3 py-2 font-sans";
 
 function ProfileForm({ user }: { user: User }) {
   // Local copy so typing does not write the context until Update.
@@ -72,7 +73,11 @@ function ProfileForm({ user }: { user: User }) {
       />
       <select
         id="wd-role"
-        className={`${INPUT} bg-white`}
+        disabled={user.role !== "ADMIN"}
+        title={
+          user.role !== "ADMIN" ? "Only an admin can change roles" : undefined
+        }
+        className={`${INPUT} bg-white disabled:bg-neutral-100 disabled:text-neutral-500`}
         value={profile.role}
         onChange={(e) => setProfile({ ...profile, role: e.target.value })}
       >

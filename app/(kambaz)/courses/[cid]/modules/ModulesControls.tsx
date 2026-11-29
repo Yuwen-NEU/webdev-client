@@ -1,6 +1,8 @@
 import ModuleEditor from "./ModuleEditor";
+import { useIsEditor } from "../../../account/roles";
 
 export default function ModulesControls() {
+  const canEdit = useIsEditor();
   return (
     <div
       id="wd-modules-controls"
@@ -20,15 +22,17 @@ export default function ModulesControls() {
       >
         View Progress
       </button>
-      <select
-        defaultValue="publish-all"
-        id="wd-publish-all"
-        className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
-      >
-        <option value="publish-all">Publish All</option>
-        <option value="unpublish-all">Unpublish All</option>
-      </select>
-      <ModuleEditor />
+      {canEdit && (
+        <select
+          defaultValue="publish-all"
+          id="wd-publish-all"
+          className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
+        >
+          <option value="publish-all">Publish All</option>
+          <option value="unpublish-all">Unpublish All</option>
+        </select>
+      )}
+      {canEdit && <ModuleEditor />}
     </div>
   );
 }

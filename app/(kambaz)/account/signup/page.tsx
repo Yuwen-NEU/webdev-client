@@ -13,6 +13,7 @@ export default function Signup() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [verify, setVerify] = useState("");
+  const [role, setRole] = useState("STUDENT");
   const [error, setError] = useState("");
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();
@@ -26,7 +27,12 @@ export default function Signup() {
     try {
       const { _id, ...newUser } = emptyUser;
       void _id; // the server assigns the id
-      const current = await client.signup({ ...newUser, username, password });
+      const current = await client.signup({
+        ...newUser,
+        username,
+        password,
+        role,
+      });
       setCurrentUser(current);
       router.push("/account/profile");
     } catch (e) {
@@ -69,6 +75,21 @@ export default function Signup() {
         value={verify}
         onChange={(e) => setVerify(e.target.value)}
       />
+      <label
+        htmlFor="wd-signup-role"
+        className="mb-1 block text-sm font-medium"
+      >
+        I am a
+      </label>
+      <select
+        id="wd-signup-role"
+        className={`${INPUT} bg-white`}
+        value={role}
+        onChange={(e) => setRole(e.target.value)}
+      >
+        <option value="STUDENT">Student</option>
+        <option value="FACULTY">Faculty</option>
+      </select>
       <button
         type="button"
         onClick={signup}
@@ -77,7 +98,11 @@ export default function Signup() {
       >
         Sign up
       </button>
-      <Link id="wd-signin-link" href="/account/signin" className="text-blue-600">
+      <Link
+        id="wd-signin-link"
+        href="/account/signin"
+        className="text-blue-600"
+      >
         Sign in
       </Link>
     </div>

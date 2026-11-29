@@ -3,6 +3,9 @@ import axios from "axios";
 const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const TODOS_API = `${HTTP_SERVER}/lab6/todos`;
 const USERS_API = `${HTTP_SERVER}/api/users`;
+// Changing users needs the session cookie: the server only lets faculty-side
+// roles (FACULTY, TA, ADMIN) create, edit, or delete other users.
+const axiosWithCredentials = axios.create({ withCredentials: true });
 
 export type Todo = { _id: string; title: string; completed: boolean };
 export type Lab6User = {
@@ -24,7 +27,8 @@ export const fetchLab6Status = async () => {
 
 // §6.2.5 todos CRUD
 export const fetchTodos = async (completed?: boolean): Promise<Todo[]> => {
-  const url = completed === undefined ? TODOS_API : `${TODOS_API}?completed=${completed}`;
+  const url =
+    completed === undefined ? TODOS_API : `${TODOS_API}?completed=${completed}`;
   const { data } = await axios.get(url);
   return data;
 };
@@ -54,23 +58,32 @@ export const findUsersByRole = async (role: string): Promise<Lab6User[]> => {
   const { data } = await axios.get(`${USERS_API}?role=${role}`);
   return data;
 };
-export const findUsersByPartialName = async (name: string): Promise<Lab6User[]> => {
-  const { data } = await axios.get(`${USERS_API}?name=${encodeURIComponent(name)}`);
+export const findUsersByPartialName = async (
+  name: string,
+): Promise<Lab6User[]> => {
+  const { data } = await axios.get(
+    `${USERS_API}?name=${encodeURIComponent(name)}`,
+  );
   return data;
 };
 export const findUserById = async (id: string): Promise<Lab6User> => {
   const { data } = await axios.get(`${USERS_API}/${id}`);
   return data;
 };
-export const createUser = async (user: Partial<Lab6User> & { password: string }) => {
-  const { data } = await axios.post(USERS_API, user);
+export const createUser = async (
+  user: Partial<Lab6User> & { password: string },
+) => {
+  const { data } = await axiosWithCredentials.post(USERS_API, user);
   return data as Lab6User;
 };
 export const updateUser = async (user: Lab6User) => {
-  const { data } = await axios.put(`${USERS_API}/${user._id}`, user);
+  const { data } = await axiosWithCredentials.put(
+    `${USERS_API}/${user._id}`,
+    user,
+  );
   return data;
 };
 export const deleteUser = async (id: string) => {
-  const { data } = await axios.delete(`${USERS_API}/${id}`);
+  const { data } = await axiosWithCredentials.delete(`${USERS_API}/${id}`);
   return data;
 };

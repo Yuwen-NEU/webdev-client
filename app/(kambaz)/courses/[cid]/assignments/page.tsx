@@ -11,6 +11,7 @@ import {
   type Assignment,
 } from "../../../store/assignmentsStore";
 import * as client from "../../client";
+import { useIsEditor } from "../../../account/roles";
 
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
@@ -19,8 +20,11 @@ export default function Assignments() {
     (assignment) => assignment.course === cid,
   );
   const setAssignments = useAssignmentsStore((state) => state.setAssignments);
-  const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
+  const deleteAssignment = useAssignmentsStore(
+    (state) => state.deleteAssignment,
+  );
   const [toDelete, setToDelete] = useState<Assignment | null>(null);
+  const canEdit = useIsEditor();
 
   useEffect(() => {
     const load = async () => {
@@ -48,23 +52,25 @@ export default function Assignments() {
             className="rounded border border-neutral-300 py-1.5 pr-3 pl-9 text-sm"
           />
         </div>
-        <div className="flex gap-2">
-          <button
-            id="wd-add-assignment-group"
-            type="button"
-            className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
-          >
-            <FaPlus /> Group
-          </button>
-          <button
-            id="wd-add-assignment"
-            type="button"
-            onClick={() => router.push(`/courses/${cid}/assignments/new`)}
-            className="inline-flex items-center gap-1 rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
-          >
-            <FaPlus /> Assignment
-          </button>
-        </div>
+        {canEdit && (
+          <div className="flex gap-2">
+            <button
+              id="wd-add-assignment-group"
+              type="button"
+              className="inline-flex items-center gap-1 rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
+            >
+              <FaPlus /> Group
+            </button>
+            <button
+              id="wd-add-assignment"
+              type="button"
+              onClick={() => router.push(`/courses/${cid}/assignments/new`)}
+              className="inline-flex items-center gap-1 rounded border border-red-600 bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+            >
+              <FaPlus /> Assignment
+            </button>
+          </div>
+        )}
       </div>
       <h3
         id="wd-assignments-title"
@@ -75,12 +81,14 @@ export default function Assignments() {
           <span className="rounded-full border border-neutral-400 px-3 py-0.5 text-sm font-normal">
             40% of Total
           </span>
-          <button
-            type="button"
-            className="rounded border border-neutral-300 bg-white px-2 py-1 text-sm"
-          >
-            <FaPlus />
-          </button>
+          {canEdit && (
+            <button
+              type="button"
+              className="rounded border border-neutral-300 bg-white px-2 py-1 text-sm"
+            >
+              <FaPlus />
+            </button>
+          )}
         </span>
       </h3>
       <ul id="wd-assignment-list" className="m-0 list-none p-0">
@@ -91,7 +99,7 @@ export default function Assignments() {
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
-            onDelete={() => setToDelete(assignment)}
+            onDelete={canEdit ? () => setToDelete(assignment) : undefined}
           />
         ))}
       </ul>

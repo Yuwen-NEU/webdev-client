@@ -13,7 +13,8 @@ export default function AssignmentItem({
   aid: string;
   title: string;
   details: string;
-  onDelete: () => void;
+  // Omitted for students, who cannot delete.
+  onDelete?: () => void;
 }) {
   return (
     <li className="wd-assignment-list-item mb-3 flex items-start gap-3 border border-neutral-300 border-l-[3px] border-l-green-600 bg-white p-3">
@@ -28,11 +29,13 @@ export default function AssignmentItem({
         <div className="mt-1 text-sm text-neutral-600">{details}</div>
       </div>
       <span className="flex shrink-0 items-center gap-3">
-        <FaTrash
-          className="wd-delete-assignment cursor-pointer text-red-600"
-          onClick={onDelete}
-          title="Delete assignment"
-        />
+        {onDelete && (
+          <FaTrash
+            className="wd-delete-assignment cursor-pointer text-red-600"
+            onClick={onDelete}
+            title="Delete assignment"
+          />
+        )}
         <GreenCheckmark />
       </span>
     </li>

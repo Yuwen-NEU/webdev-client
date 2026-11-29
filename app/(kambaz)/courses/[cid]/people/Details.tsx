@@ -5,6 +5,7 @@ import { FaCheck, FaPencilAlt, FaUserCircle } from "react-icons/fa";
 import { IoCloseSharp } from "react-icons/io5";
 import type { User } from "../../../account/AccountContext";
 import * as client from "../../../account/client";
+import { useIsEditor } from "../../../account/roles";
 
 const FIELD = "rounded border border-neutral-300 px-2 py-1 text-sm";
 
@@ -20,6 +21,7 @@ export default function PeopleDetails({
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
   const [editing, setEditing] = useState(false);
+  const canEdit = useIsEditor();
 
   useEffect(() => {
     if (!uid) return;
@@ -66,7 +68,12 @@ export default function PeopleDetails({
       </div>
       <hr className="my-3 border-neutral-300" />
       <div className="wd-name mb-2 flex items-center gap-2 text-lg text-red-700">
-        {!editing && (
+        {!editing && !canEdit && (
+          <span>
+            {user.firstName} {user.lastName}
+          </span>
+        )}
+        {!editing && canEdit && (
           <>
             <span className="cursor-pointer" onClick={() => setEditing(true)}>
               {user.firstName} {user.lastName}
@@ -130,13 +137,15 @@ export default function PeopleDetails({
       <b>Total Activity:</b>{" "}
       <span className="wd-total-activity">{user.totalActivity}</span>
       <hr className="my-3 border-neutral-300" />
-      <button
-        type="button"
-        onClick={() => deleteUser(uid)}
-        className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white"
-      >
-        Delete
-      </button>
+      {canEdit && (
+        <button
+          type="button"
+          onClick={() => deleteUser(uid)}
+          className="wd-delete float-end rounded bg-red-600 px-3 py-1 text-sm text-white"
+        >
+          Delete
+        </button>
+      )}
       <button
         type="button"
         onClick={onClose}
