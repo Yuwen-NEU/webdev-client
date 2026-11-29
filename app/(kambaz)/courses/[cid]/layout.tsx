@@ -28,8 +28,8 @@ export default function CoursesLayout({
   useEffect(() => {
     if (cached) return;
     client
-      .fetchAllCourses()
-      .then((all) => setFetchedCourse(all.find((c) => c._id === courseId)))
+      .findCourseById(courseId)
+      .then((course) => setFetchedCourse(course ?? undefined))
       .catch(() => setFetchedCourse(undefined));
   }, [cached, courseId]);
 

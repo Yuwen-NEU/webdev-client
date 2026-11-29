@@ -18,12 +18,17 @@ export const fetchAllCourses = async (): Promise<Course[]> => {
   const { data } = await axios.get(COURSES_API);
   return data;
 };
+export const findCourseById = async (courseId: string): Promise<Course> => {
+  const { data } = await axios.get(`${COURSES_API}/${courseId}`);
+  return data;
+};
 export const findMyCourses = async (): Promise<Course[]> => {
   const { data } = await axiosWithCredentials.get(`${USERS_API}/current/courses`);
   return data;
 };
+// Credentials so the server can enroll the signed-in author.
 export const createCourse = async (course: Partial<Course>): Promise<Course> => {
-  const { data } = await axiosWithCredentials.post(`${USERS_API}/current/courses`, course);
+  const { data } = await axiosWithCredentials.post(COURSES_API, course);
   return data;
 };
 export const deleteCourse = async (courseId: string) => {
