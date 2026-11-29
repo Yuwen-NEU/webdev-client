@@ -11,13 +11,14 @@ const BTN =
 export default function CourseCard({
   course,
   onEdit,
+  fetchCourses,
 }: {
   course: Course;
   onEdit: () => void;
+  fetchCourses: () => Promise<void>;
 }) {
   const deleteCourse = useCoursesStore((state) => state.deleteCourse);
   const enrollments = useEnrollmentsStore((state) => state.enrollments);
-  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
   const { currentUser } = useAccountContext();
   const enrolled =
     currentUser !== null && isEnrolled(enrollments, currentUser._id, course._id);
@@ -28,9 +29,10 @@ export default function CourseCard({
   };
   const onToggleEnrollment = async () => {
     if (!currentUser) return;
-    if (enrolled) await client.unenrollFromCourse("current", course._id);
-    else await client.enrollIntoCourse("current", course._id);
-    setEnrollments(await client.findMyEnrollments());
+    if (enrolled) await client.unenrollFromCourse(currentUser._id, course._id);
+    else await client.enrollIntoCourse(currentUser._id, course._id);
+    // Refetch courses (and enrollments) so the card and its label update.
+    await fetchCourses();
   };
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">

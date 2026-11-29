@@ -105,7 +105,6 @@ export default function PeopleDetails({
           <option value="TA">Assistants</option>
           <option value="FACULTY">Faculty</option>
           <option value="ADMIN">Administrators</option>
-          <option value="USER">Users</option>
         </select>
       ) : (
         <span className="wd-roles">{user.role}</span>

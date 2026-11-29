@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import "@/app/labs/lab2/tailwind/utilities.css";
 import CourseCard from "./CourseCard";
 import {
@@ -28,26 +28,26 @@ export default function Dashboard() {
 
   // Express is the source of truth: reload whenever the user or toggle changes.
   // Signed out shows every course so Add / Edit / Delete have something to click.
-  useEffect(() => {
-    const load = async () => {
-      try {
-        if (currentUser) {
-          setEnrollments(await client.findMyEnrollments());
-          setCourses(
-            showAllCourses
-              ? await client.fetchAllCourses()
-              : await client.findMyCourses(),
-          );
-        } else {
-          setEnrollments([]);
-          setCourses(await client.fetchAllCourses());
-        }
-      } catch {
-        setCourses([]);
+  const fetchCourses = useCallback(async () => {
+    try {
+      if (currentUser) {
+        setEnrollments(await client.findMyEnrollments());
+        setCourses(
+          showAllCourses
+            ? await client.fetchAllCourses()
+            : await client.findMyCourses(),
+        );
+      } else {
+        setEnrollments([]);
+        setCourses(await client.fetchAllCourses());
       }
-    };
-    load();
+    } catch {
+      setCourses([]);
+    }
   }, [currentUser, showAllCourses, setCourses, setEnrollments]);
+  useEffect(() => {
+    fetchCourses();
+  }, [fetchCourses]);
 
   // Unenrolling hides a card right away instead of waiting for a reload.
   const visibleCourses =
@@ -153,7 +153,12 @@ export default function Dashboard() {
       <hr className="my-3 border-neutral-300" />
       <div id="wd-dashboard-courses" className="flex flex-wrap gap-8">
         {visibleCourses.map((c) => (
-          <CourseCard key={c._id} course={c} onEdit={() => setCourse(c)} />
+          <CourseCard
+            key={c._id}
+            course={c}
+            onEdit={() => setCourse(c)}
+            fetchCourses={fetchCourses}
+          />
         ))}
       </div>
     </div>
