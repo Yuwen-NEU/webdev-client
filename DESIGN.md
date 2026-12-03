@@ -1,7 +1,7 @@
 # Kambaz Quizzes: Design and User Guide
 
 CS 5610 Web Development, Fall 2026, final project.
-Yuwen Huang, section CS 5610-09.
+Yuwen Huang, section CS5610-09.
 
 - Client: https://github.com/Yuwen-NEU/webdev-client (branch `project`)
 - Server: https://github.com/Yuwen-NEU/webdev-server (branch `project`)

@@ -1,7 +1,7 @@
 # Kambaz Quizzes (client)
 
 CS 5610 Web Development, Fall 2026, final project by Yuwen Huang
-(section CS 5610-09).
+(section CS5610-09).
 
 Kambaz is the course's learning management system. This project adds a
 **Quizzes** section: faculty create, edit, preview, and publish quizzes with
@@ -49,7 +49,8 @@ read at build time, so redeploy after changing it.
 
 | Path | What |
 |---|---|
-| `app/page.tsx` | Public landing page (team, section, repositories, demo accounts) |
+| `app/page.tsx` | Public landing page (project summary, demo accounts, link to `/team`) |
+| `app/team/page.tsx` | Team members, sections, and GitHub repositories |
 | `app/(kambaz)/account/` | Sign in, sign up (Student / Faculty), profile, admin Users screen, `roles.ts` |
 | `app/(kambaz)/dashboard/` | Dashboard: my courses, browse and enroll, faculty course editing |
 | `app/(kambaz)/courses/[cid]/quizzes/` | Quiz list, details, editor (Details and Questions tabs), preview, take, results |

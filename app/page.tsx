@@ -1,11 +1,8 @@
 import Link from "next/link";
 import "@/app/labs/lab2/tailwind/utilities.css";
 
-// Public landing page for the final project: who built it, the section,
-// where the source lives, and how a reviewer can try it.
-const CLIENT_REPO = "https://github.com/Yuwen-NEU/webdev-client";
-const SERVER_REPO = "https://github.com/Yuwen-NEU/webdev-server";
-const BRANCH = "project";
+// Public landing page for the final project. Team names, sections, and the
+// GitHub repositories are on the linked /team page.
 
 const DEMO_ACCOUNTS = [
   {
@@ -63,6 +60,13 @@ export default function Landing() {
           Open Kambaz
         </Link>
         <Link
+          id="wd-landing-team-link"
+          href="/team"
+          className="rounded border border-neutral-300 px-4 py-2 font-medium text-neutral-900 no-underline"
+        >
+          Team &amp; source code
+        </Link>
+        <Link
           id="wd-landing-labs-link"
           href="/labs"
           className="rounded border border-neutral-300 px-4 py-2 font-medium text-neutral-900 no-underline"
@@ -70,66 +74,6 @@ export default function Landing() {
           Labs
         </Link>
       </div>
-
-      <section id="wd-team" className="mb-8">
-        <h2 className="mb-2 text-xl font-semibold">Team</h2>
-        <table className="w-full border-collapse text-left text-sm">
-          <thead>
-            <tr className="border-b border-neutral-300">
-              <th className="py-2 pr-4">Name</th>
-              <th className="py-2 pr-4">Course section</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-b border-neutral-200">
-              <td id="wd-team-member" className="py-2 pr-4">
-                Yuwen Huang
-              </td>
-              <td id="wd-team-section" className="py-2 pr-4">
-                CS 5610-09 (online, Tuesdays)
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section id="wd-repos" className="mb-8">
-        <h2 className="mb-2 text-xl font-semibold">Source code</h2>
-        <ul className="m-0 list-disc pl-6 text-sm">
-          <li className="mb-1">
-            Client (Next.js):{" "}
-            <a
-              id="wd-github-client"
-              href={`${CLIENT_REPO}/tree/${BRANCH}`}
-              className="text-blue-600"
-            >
-              {CLIENT_REPO}
-            </a>{" "}
-            (branch <code>{BRANCH}</code>)
-          </li>
-          <li className="mb-1">
-            Server (Node / Express):{" "}
-            <a
-              id="wd-github-server"
-              href={`${SERVER_REPO}/tree/${BRANCH}`}
-              className="text-blue-600"
-            >
-              {SERVER_REPO}
-            </a>{" "}
-            (branch <code>{BRANCH}</code>)
-          </li>
-          <li>
-            Design and user document:{" "}
-            <a
-              id="wd-design-doc"
-              href={`${CLIENT_REPO}/blob/${BRANCH}/DESIGN.md`}
-              className="text-blue-600"
-            >
-              DESIGN.md
-            </a>
-          </li>
-        </ul>
-      </section>
 
       <section id="wd-demo" className="mb-8">
         <h2 className="mb-2 text-xl font-semibold">Try it</h2>
