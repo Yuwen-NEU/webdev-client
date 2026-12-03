@@ -30,6 +30,14 @@ export const updateQuiz = async (
   const { data } = await api.put(`${QUIZZES_API}/${qid}`, updates);
   return data;
 };
+// Copies settings + questions (not attempts) into a course, unpublished.
+export const copyQuiz = async (
+  qid: string,
+  courseId: string,
+): Promise<Quiz> => {
+  const { data } = await api.post(`${QUIZZES_API}/${qid}/copy`, { courseId });
+  return data;
+};
 export const deleteQuiz = async (qid: string) => {
   const { data } = await api.delete(`${QUIZZES_API}/${qid}`);
   return data;

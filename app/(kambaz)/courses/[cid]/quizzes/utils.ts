@@ -77,6 +77,8 @@ export function formatDate(iso: string) {
 export function availabilityOf(quiz: Quiz, now: number) {
   if (quiz.availableDate && now < new Date(quiz.availableDate).getTime())
     return "NOT_YET";
+  // Closed once the due date (or the until date, if earlier) has passed.
+  if (quiz.dueDate && now > new Date(quiz.dueDate).getTime()) return "CLOSED";
   if (quiz.untilDate && now > new Date(quiz.untilDate).getTime())
     return "CLOSED";
   return "AVAILABLE";
