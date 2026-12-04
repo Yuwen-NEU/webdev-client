@@ -4,9 +4,9 @@ CS 5610 Web Development, Fall 2026, final project by Yuwen Huang
 (section CS5610-09).
 
 Kambaz is the course's learning management system. This project adds a
-**Quizzes** section: faculty create, edit, preview, and publish quizzes with
-multiple-choice, true/false, and fill-in-the-blank questions; students take
-them and review their graded attempts. See [DESIGN.md](DESIGN.md) for the
+**Quizzes** section: faculty create, edit, preview, publish, and copy
+quizzes with multiple-choice, true/false, and fill-in-the-blank questions;
+students take them and review their graded attempts. See [DESIGN.md](DESIGN.md) for the
 architecture, design decisions, and a user guide.
 
 - Server repository: https://github.com/Yuwen-NEU/webdev-server (branch `project`)
