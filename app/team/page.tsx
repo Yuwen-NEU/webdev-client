@@ -3,11 +3,7 @@ import "@/app/labs/lab2/tailwind/utilities.css";
 
 // Project deliverable page, linked from the landing page: full names and
 // sections of the team members, plus the client and server repositories.
-const CLIENT_REPO = "https://github.com/Yuwen-NEU/webdev-client";
-const SERVER_REPO = "https://github.com/Yuwen-NEU/webdev-server";
-const BRANCH = "project";
-
-const MEMBERS = [{ name: "Yuwen Huang", section: "CS5610-09" }];
+import { BRANCH, CLIENT_REPO, MEMBERS, SERVER_REPO } from "./info";
 
 export default function Team() {
   return (

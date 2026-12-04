@@ -1,8 +1,9 @@
 import Link from "next/link";
 import "@/app/labs/lab2/tailwind/utilities.css";
+import { BRANCH, CLIENT_REPO, MEMBERS, SERVER_REPO } from "./team/info";
 
-// Public landing page for the final project. Team names, sections, and the
-// GitHub repositories are on the linked /team page.
+// Public landing page for the final project. It lists the team, sections,
+// and repositories, and links to the fuller /team page.
 
 const DEMO_ACCOUNTS = [
   {
@@ -51,6 +52,37 @@ export default function Landing() {
         fill-in-the-blank questions; students take them and review their graded
         attempts.
       </p>
+      <section
+        id="wd-landing-team"
+        className="mb-6 rounded border border-neutral-200 bg-neutral-50 p-4 text-sm"
+      >
+        <p className="m-0 mb-1">
+          <strong>Team:</strong>{" "}
+          {MEMBERS.map((m) => `${m.name} (section ${m.section})`).join(", ")}
+        </p>
+        <p className="m-0">
+          <strong>Source:</strong>{" "}
+          <a
+            id="wd-landing-github-client"
+            href={`${CLIENT_REPO}/tree/${BRANCH}`}
+            className="text-blue-600"
+          >
+            front end
+          </a>{" "}
+          ·{" "}
+          <a
+            id="wd-landing-github-server"
+            href={`${SERVER_REPO}/tree/${BRANCH}`}
+            className="text-blue-600"
+          >
+            server
+          </a>{" "}
+          <span className="text-neutral-500">
+            (GitHub, branch <code>{BRANCH}</code>)
+          </span>
+        </p>
+      </section>
+
       <div className="mb-10 flex flex-wrap gap-3">
         <Link
           id="wd-landing-kambaz-link"
