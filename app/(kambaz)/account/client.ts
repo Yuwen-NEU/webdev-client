@@ -1,9 +1,9 @@
 import axios from "axios";
+import { HTTP_SERVER } from "../httpServer";
 import type { User } from "./AccountContext";
 
 // Sends the session cookie so Express knows who is signed in.
 const axiosWithCredentials = axios.create({ withCredentials: true });
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const USERS_API = `${HTTP_SERVER}/api/users`;
 
 export const signin = async (credentials: { username: string; password: string }) => {

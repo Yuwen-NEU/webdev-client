@@ -1,9 +1,9 @@
 import axios from "axios";
+import { HTTP_SERVER } from "../../../httpServer";
 import type { Attempt, Quiz } from "../../../store/quizzesStore";
 
 // Every quiz request depends on who is signed in (faculty vs student).
 const api = axios.create({ withCredentials: true });
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const COURSES_API = `${HTTP_SERVER}/api/courses`;
 const QUIZZES_API = `${HTTP_SERVER}/api/quizzes`;
 

@@ -1,4 +1,5 @@
 import axios from "axios";
+import { HTTP_SERVER } from "../httpServer";
 import type { Course } from "../store/coursesStore";
 import type { CourseModule } from "../store/modulesStore";
 import type { Assignment } from "../store/assignmentsStore";
@@ -7,7 +8,6 @@ import type { User } from "../account/AccountContext";
 
 // Requests that depend on who is signed in must send the session cookie.
 const axiosWithCredentials = axios.create({ withCredentials: true });
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
 const COURSES_API = `${HTTP_SERVER}/api/courses`;
 const USERS_API = `${HTTP_SERVER}/api/users`;
 const MODULES_API = `${HTTP_SERVER}/api/modules`;
